@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "BharatWealth local API",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Runs only on the owner's computer, only while they have agent access switched on. Amounts are rupees unless a field says otherwise; dates are YYYY-MM-DD in India time."
   },
   "servers": [
@@ -1374,8 +1374,8 @@
       },
       "post": {
         "operationId": "create_holding",
-        "summary": "Add a investment",
-        "description": "Add a investment. Call get_field_guide first to see which details the kind needs. For anything bought in units, include the purchases as transactions.",
+        "summary": "Add an investment",
+        "description": "Add an investment. Call get_field_guide first to see which details the kind needs. For anything bought in units, include the purchases as transactions.",
         "tags": [
           "Create"
         ],
@@ -1807,8 +1807,8 @@
       },
       "patch": {
         "operationId": "update_holding",
-        "summary": "Change a investment",
-        "description": "Change some fields of a investment. Fields left out stay as they are.",
+        "summary": "Change an investment",
+        "description": "Change some fields of an investment. Fields left out stay as they are.",
         "tags": [
           "Full access"
         ],
@@ -2030,8 +2030,8 @@
       },
       "delete": {
         "operationId": "delete_holding",
-        "summary": "Delete a investment",
-        "description": "Delete a investment. Also deletes its transactions. If it was sold, record a sale instead.",
+        "summary": "Delete an investment",
+        "description": "Delete an investment. Also deletes its transactions. If it was sold, record a sale instead.",
         "tags": [
           "Full access"
         ],

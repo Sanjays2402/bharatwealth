@@ -67,6 +67,9 @@ export class Repo {
   async saveQuotes(qs: Quote[]): Promise<void> {
     if (!qs.length) return;
     const old = new Map((await this.db.select<Quote>('SELECT * FROM quotes')).map((q) => [q.key, q]));
+    // A price that loses to a better one can still supply the 52-week range the better one lacks.
+    const ranges = qs.flatMap((q) => { const o = old.get(q.key); return o && !q.manual && !o.manual && !wins(q, o) && o.high52 == null && q.high52 != null && q.as_of > o.as_of - 7 * 86_400_000 ? [[q.high52, q.low52, q.key] as Param[]] : []; });
+    if (ranges.length) await this.db.batch([{ sql: 'UPDATE quotes SET high52 = ?, low52 = ? WHERE key = ?', rows: ranges }]);
     const rows = qs.filter((q) => { const o = old.get(q.key); return !o || q.manual || wins(q, o); }).map((q): Param[] => {
       let prev = q.prev_close;
       const o = old.get(q.key);

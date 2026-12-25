@@ -43,9 +43,9 @@ It is **off by default**. The owner turns it on in the app under **AI agents** a
 | `export_data` | `GET /v1/export` | `export` | read | Export everything |
 | `list_holdings` | `GET /v1/holdings` | `holdings list` | read | List investments |
 | `get_holding` | `GET /v1/holdings/{id}` | `holdings get` | read | Get one investment |
-| `create_holding` | `POST /v1/holdings` | `holdings create` | create | Add a investment |
-| `update_holding` | `PATCH /v1/holdings/{id}` | `holdings update` | full | Change a investment |
-| `delete_holding` | `DELETE /v1/holdings/{id}` | `holdings delete` | full | Delete a investment |
+| `create_holding` | `POST /v1/holdings` | `holdings create` | create | Add an investment |
+| `update_holding` | `PATCH /v1/holdings/{id}` | `holdings update` | full | Change an investment |
+| `delete_holding` | `DELETE /v1/holdings/{id}` | `holdings delete` | full | Delete an investment |
 | `list_transactions` | `GET /v1/transactions` | `transactions list` | read | List transactions |
 | `get_transaction` | `GET /v1/transactions/{id}` | `transactions get` | read | Get one transaction |
 | `create_transaction` | `POST /v1/transactions` | `transactions create` | create | Add a transaction |

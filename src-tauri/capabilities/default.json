@@ -6,7 +6,7 @@
   "permissions": [
     "core:default", "dialog:allow-save", "updater:default", "process:allow-restart",
     { "identifier": "http:default", "allow": [
-      { "url": "https://portal.amfiindia.com/*" }, { "url": "https://query1.finance.yahoo.com/*" }, { "url": "https://open.er-api.com/*" },
+      { "url": "https://portal.amfiindia.com/*" }, { "url": "https://nsearchives.nseindia.com/*" }, { "url": "https://www.bseindia.com/*" }, { "url": "https://query1.finance.yahoo.com/*" }, { "url": "https://open.er-api.com/*" },
       { "url": "https://api.gold-api.com/*" }, { "url": "https://api.coingecko.com/*" }, { "url": "https://npsnav.in/*" }
     ] }
   ]

@@ -7,6 +7,7 @@ import { EXCHANGE_PROVIDERS, LiveService, type Feed } from '../live/service';
 import type { Goal, Holding, Plan, Profile, Quote, Reminder, Remittance, Tx } from '../domain/types';
 import { buildItems, totals, type History, type Item } from '../domain/portfolio';
 import { makeCtx, type Ctx } from '../domain/valuation';
+import { applyRateUpdate, type RateUpdate } from '../domain/rates';
 
 export type Route = 'overview' | 'holdings' | 'dates' | 'goals' | 'markets' | 'tax' | 'calculators' | 'reports' | 'rates' | 'import' | 'agents' | 'settings';
 export interface Settings { lang: 'en' | 'hi'; theme: 'system' | 'light' | 'dark'; currency: string; provider: string; slab: number; autoRefresh: boolean; [k: string]: unknown }
@@ -46,6 +47,7 @@ export const useApp = create<State>((set, get) => ({
     const { repo } = get();
     const revision = await repo.revision();
     const [goals, remittances, reminders, [{ n: pending }], profiles, holdings, txs, plans, quotes, snapshots, nifty, saved] = await Promise.all([repo.goals(), repo.remittances(), repo.reminders(), repo.db.select<{ n: number }>("SELECT COUNT(*) AS n FROM agent_actions WHERE status = 'pending'"), repo.profiles(), repo.holdings(), repo.transactions(), repo.plans(), repo.quotes(), repo.snapshots(), repo.indexHistory('^NSEI'), repo.settings()]);
+    applyRateUpdate(saved['rates.small'] as RateUpdate | undefined);
     set((s) => ({ goals, remittances, reminders, pending, revision, profiles, holdings, txs, plans, quotes, snapshots, nifty, settings: { ...DEFAULTS, ...saved }, now: Date.now(), profileId: s.profileId === 'all' || profiles.some((p) => p.id === s.profileId) ? s.profileId : 'all' }));
   },
   async refresh(manual = false, feeds) {

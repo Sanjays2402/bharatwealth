@@ -127,7 +127,7 @@ describe('refresh scheduling', () => {
   });
   it('prices a newly added stock at once, without hammering an unknown symbol', async () => {
     const get = vi.fn(async (u: string) => (u.includes('BAD') ? '{"chart":{"result":null}}' : JSON.stringify({ chart: { result: [{ meta: { currency: 'INR', regularMarketPrice: 7, regularMarketTime: 9 } }] } }))), { repo, s } = await setup(get);
-    await s.refresh([], { feeds: ['exchange'] }); const hs = [mk('A', 'stock', 'A.NS'), mk('B', 'stock', 'BAD.NS')]; expect(await s.fetchMissing(hs)).toBe(true); expect((await repo.quotes()).get('ex:A.NS')!.price).toBe(7); await s.fetchMissing(hs); expect(get).toHaveBeenCalledTimes(2);
+    await s.refresh([], { feeds: ['exchange'] }); const hs = [mk('A', 'stock', 'A.NS'), mk('B', 'stock', 'BAD.NS')]; expect(await s.fetchMissing(hs)).toBe(true); expect((await repo.quotes()).get('ex:A.NS')!.price).toBe(7); await s.fetchMissing(hs); expect(get).toHaveBeenCalledTimes(3); expect(get.mock.calls[2][0]).toContain('nsearchives'); // the unknown one is also looked for in NSE's own file
   });
   it('honours Retry-After and stops hammering after a 429', async () => {
     const get = vi.fn(async () => { throw new HttpError(429, 600_000, 'x'); }); const { s } = await setup(get);

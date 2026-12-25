@@ -44,11 +44,11 @@ Installers: run the **Installers** workflow on GitHub, or locally `npm run agent
 | `src-tauri` | Desktop shell |
 
 ## Know the limits
-- Stock prices come from an unofficial Yahoo Finance feed that could stop. Add another in `src/live/providers.ts`.
-- Gold is spot price plus duty, not MCX, which has no free feed. SGBs follow the gold rate. You can set either yourself.
-- Tax figures are estimates. They leave out surcharge, carried-forward losses, 2018 grandfathering and indexation.
-- Rates were checked on 25 December 2026, mostly from news reports. Small savings rates change every quarter.
+- Daytime stock prices come from an unofficial Yahoo Finance feed. If it stops, official NSE and BSE closing prices take over each evening. You can also use only those.
+- Gold is spot price plus duty, not MCX, which has no free feed. Match it to your local rate once and it keeps the difference. Gold bonds with an NSE code use their real closing price.
+- Tax figures are estimates. They include surcharge, earlier losses, 2018 grandfathering and property indexation, but not marginal relief, the basic exemption limit or reinvestment exemptions.
+- The repo rate and the Sukanya rate were checked on RBI's and NSI's own sites on 25 December 2026. Other rates came from news reports. The app says when a set of rates has expired, and government rates can be typed in.
 - The database is not encrypted on disk. Use FileVault or BitLocker.
-- The statement reader was tested on invented statements in the CAMS layout, not on a real one.
+- The statement reader was tested on invented statements in the CAMS layout, not on a real one. If yours is not read correctly, the Import screen can save its layout with every name and number blanked out.
 
 This is record keeping, not financial advice. Design notes: [DESIGN.md](DESIGN.md).

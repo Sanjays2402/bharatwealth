@@ -12,7 +12,7 @@ import { Confirm, Dialog, PageTitle, Section, useT } from '../common';
 import { saveFile } from '../files';
 import { useApp } from '../store';
 
-const FEED_LABEL: Record<Feed, string> = { nav: 'Mutual fund NAVs (AMFI)', exchange: 'Your stocks, ETFs, REITs', indices: 'Indices', fx: 'Main currencies', fx_daily: 'All currencies, daily', metals: 'Gold and silver', crypto: 'Crypto (CoinGecko)', nps: 'NPS NAVs (npsnav.in)', history: 'NIFTY 50 history' };
+const FEED_LABEL: Record<Feed, string> = { nav: 'Mutual fund NAVs (AMFI)', official: 'Official closes (NSE, BSE), gold bonds', exchange: 'Your stocks, ETFs, REITs', indices: 'Indices', fx: 'Main currencies', fx_daily: 'All currencies, daily', metals: 'Gold and silver', crypto: 'Crypto (CoinGecko)', nps: 'NPS NAVs (npsnav.in)', history: 'NIFTY 50 history' };
 export const maskPan = (p: string) => p.slice(0, 3) + '••••' + p.slice(-3);
 export function Settings() {
   const { settings, setSetting, profiles, holdings, live, repo, reload, say, backups } = useApp(), t = useT();

@@ -21,8 +21,8 @@
   },
   "policy": {
     "effective": "2026-12-04", "last_verified": "2026-12-25",
-    "source": "RBI press release 2026-2027/1638, as reported by SCC Online",
-    "url": "https://www.scconline.com/blog/post/2026/12/05/rbi-monetary-policy-december-2026-repo-rate-6-percent/",
+    "source": "Reserve Bank of India",
+    "url": "https://www.rbi.org.in/",
     "items": [ { "name": "Repo rate", "rate": 6.0 }, { "name": "Standing Deposit Facility", "rate": 5.75 }, { "name": "Marginal Standing Facility", "rate": 6.25 } ]
   },
   "epf": {
@@ -52,7 +52,9 @@
   "tax": {
     "fy": "FY 2026-27", "last_verified": "2026-12-25",
     "source": "Income-tax Act 2025 summaries (TaxGuru, calcguru.in)", "url": "https://taxguru.in/income-tax/capital-gains-income-tax-act-2025-tax-period-2026-27.html",
-    "equity_stcg": 0.2, "equity_ltcg": 0.125, "equity_exemption": 125000, "other_ltcg": 0.125, "crypto": 0.3, "cess": 0.04,
+    "equity_stcg": 0.2, "equity_ltcg": 0.125, "equity_exemption": 125000, "other_ltcg": 0.125, "crypto": 0.3, "cess": 0.04, "indexed_rate": 0.2,
+    "surcharge": [ { "above": 5000000, "rate": 0.1 }, { "above": 10000000, "rate": 0.15 }, { "above": 20000000, "rate": 0.25 }, { "above": 50000000, "rate": 0.37 } ], "surcharge_cap_new": 0.25, "surcharge_cap_gains": 0.15,
+    "cii": { "2001": 100, "2002": 105, "2003": 109, "2004": 113, "2005": 117, "2006": 122, "2007": 129, "2008": 137, "2009": 148, "2010": 167, "2011": 184, "2012": 200, "2013": 220, "2014": 240, "2015": 254, "2016": 264, "2017": 272, "2018": 280, "2019": 289, "2020": 301, "2021": 317, "2022": 331, "2023": 348, "2024": 363, "2025": 376, "2026": 384 },
     "tds": { "bank": 50000, "bank_senior": 100000, "nbfc": 10000, "rate": 0.1, "rate_no_pan": 0.2, "nro_rate": 0.312 }
   },
   "lrs": {

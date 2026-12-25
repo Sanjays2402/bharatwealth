@@ -9,12 +9,15 @@ import type { ImportDraft, ParseResult } from '../../import/types';
 import type { Holding, Tx } from '../../domain/types';
 import { Money, PageTitle, Section, TX_LABEL, useT } from '../common';
 import { useApp } from '../store';
+import { saveFile } from '../files';
+import { redactLines } from '../../import/redact';
 
 type Row = { d: ImportDraft; on: boolean; scheme: SchemeRow | null; into: Holding | null; dupes: number };
 const same = (a: { date: string; type: string; units: number | null; amount: number }, b: typeof a) => a.date === b.date && a.type === b.type && Math.abs((a.units ?? 0) - (b.units ?? 0)) < 0.001 && Math.abs(a.amount - b.amount) < 1;
 export function Import() {
   const { repo, profiles, profileId, holdings, txs, reload, refresh, say, go } = useApp(), t = useT();
   const [file, setFile] = useState<File | null>(null), [pw, setPw] = useState(''), [ask, setAsk] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false), [date, setDate] = useState(todayIST()), [res, setRes] = useState<ParseResult | null>(null), [rows, setRows] = useState<Row[]>([]), [owner, setOwner] = useState(profileId === 'all' ? profiles[0].id : profileId);
+  const [shape, setShape] = useState<string[] | null>(null);
   const match = async (r: ParseResult, who: string): Promise<Row[]> => {
     const schemes = await repo.schemesByIsin([...new Set(r.drafts.map((d) => d.isin).filter((x): x is string => !!x))]);
     return r.drafts.map((d) => {
@@ -25,8 +28,8 @@ export function Import() {
     });
   };
   const open = async (f: File, password?: string, assumed = date) => {
-    setBusy(true); setErr(''); setFile(f); setRes(null);
-    try { const r = await readFile(f, { password, assumedDate: assumed }); setRows(await match(r, owner)); setRes(r); setAsk(''); setPw(''); }
+    setBusy(true); setErr(''); setFile(f); setRes(null); setShape(null);
+    try { const r = await readFile(f, { password, assumedDate: assumed, onLines: (l) => setShape(redactLines(l)) }); setRows(await match(r, owner)); setRes(r); setAsk(''); setPw(''); }
     catch (e) { if (e instanceof PasswordNeeded) setAsk(e.message); else { setAsk(''); setErr(e instanceof Error ? e.message : String(e)); } }
     setBusy(false);
   };
@@ -50,6 +53,7 @@ export function Import() {
       <label className="field"><span>Purchase date, if the file has none</span><input type="date" max={todayIST()} value={date} onChange={(e) => { setDate(e.target.value); if (file && res && e.target.value) void open(file, undefined, e.target.value); }} /></label></div>
       {ask && <form style={{ display: 'flex', gap: 8, alignItems: 'end' }} onSubmit={(e) => { e.preventDefault(); void open(file!, pw); }}><label className="field"><span>{ask}</span><input type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} /></label><button className="btn dark">Open</button></form>}{busy && <p className="muted">Reading…</p>}</div>
     {err && <div className="notice error" role="alert">{err}</div>}
+    {shape && (err || (res && (res.unread.length > 0 || res.drafts.some((d) => d.warnings.length > 0)))) && <div className="notice plain"><span>Something not read correctly? Save the layout of this file with every name and number blanked out, and send that instead of your statement.</span><button className="btn sm" onClick={() => void saveFile('statement-layout.csv', shape.join('\n'))}>Save blank layout</button></div>}
     {res && <Section title="Check before saving" note={`${res.drafts.length} found in ${res.source.toLowerCase()}`} right={<button className="btn primary" disabled={!n} onClick={() => void save()}>Add {n} to my investments</button>}>
       {noNavs && <div className="notice"><span>Some funds could not be matched to AMFI, so their price will not update. Refresh prices, then choose the file again.</span></div>}
       <div className="table-wrap"><table><thead><tr><th><span className="sr">Include</span></th><th>{t('Name')}</th><th className="r">{t('Units')}</th><th className="r">Net invested</th><th>{t('Transactions')}</th></tr></thead><tbody>{rows.map((r, i) => { const out = ['sell', 'swp', 'switch_out'], net = r.d.txs.reduce((a, x) => a + (x.type === 'dividend' ? 0 : out.includes(x.type) ? -x.amount : x.amount), 0), u = r.d.closingUnits ?? r.d.txs.reduce((a, x) => a + (out.includes(x.type) ? -1 : 1) * (x.units ?? 0), 0); return <tr key={i}><td><input type="checkbox" aria-label={`Include ${r.d.name}`} checked={r.on} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, on: e.target.checked } : x)))} /></td>

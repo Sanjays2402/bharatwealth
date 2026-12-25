@@ -24,11 +24,11 @@ export async function pdfLines(data: Uint8Array, password?: string): Promise<str
   }
   return lines;
 }
-export async function readFile(file: File, o: { password?: string; assumedDate: string }): Promise<ParseResult> {
+export async function readFile(file: File, o: { password?: string; assumedDate: string; onLines?(lines: string[]): void }): Promise<ParseResult> {
   if (file.size > 50 * 1024 * 1024) throw new Error('This file is larger than 50 MB');
   const ext = file.name.toLowerCase().split('.').pop();
   let r: ParseResult;
-  if (ext === 'pdf') r = parseCAS(await pdfLines(new Uint8Array(await file.arrayBuffer()), o.password));
+  if (ext === 'pdf') { const lines = await pdfLines(new Uint8Array(await file.arrayBuffer()), o.password); o.onLines?.(lines); r = parseCAS(lines); }
   else if (ext === 'csv') r = parseTable(parseCSV(await file.text()), o.assumedDate);
   else if (ext === 'xlsx') { const { readSheet } = await import('read-excel-file/universal'); r = parseTable((await readSheet(await file.arrayBuffer())) as Cell[][], o.assumedDate); }
   else if (ext === 'eml' || ext === 'txt') r = parseEmail(await file.text());

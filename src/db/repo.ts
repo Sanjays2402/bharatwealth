@@ -3,6 +3,7 @@ import type { Details, Goal, Holding, Plan, Profile, Quote, Reminder, Remittance
 import type { ISODate } from '../domain/dates';
 import { todayIST } from '../domain/dates';
 import type { Scheme } from '../live/amfi';
+import { isOfficial } from '../live/official';
 
 export const newId = () => crypto.randomUUID();
 type HoldingRow = Omit<Holding, 'details'> & { details: string };
@@ -24,6 +25,8 @@ export function upsert(table: 'profiles' | 'plans' | 'goals' | 'remittances' | '
 export const goalRow = (g: Goal) => ({ ...g, holding_ids: JSON.stringify(g.holding_ids) });
 const istStart = (d: ISODate) => Date.parse(d + 'T00:00:00+05:30');
 
+/** Newer wins, except that an exchange's own close for a day beats anyone else's price for that day after trading ended. */
+const wins = (q: Quote, o: Quote) => { const same = todayIST(q.as_of) === todayIST(o.as_of), ended = (t: number) => t >= istStart(todayIST(t)) + 15.5 * 3_600_000; if (same && isOfficial(q.source) !== isOfficial(o.source) && ended(q.as_of) && ended(o.as_of)) return isOfficial(q.source); return q.as_of >= o.as_of; };
 export class Repo {
   constructor(readonly db: Database) {}
   profiles = () => this.db.select<Profile>('SELECT id,name,relation,pan,residency,is_senior,home_currency,is_sample FROM profiles ORDER BY created_at, rowid');
@@ -64,14 +67,14 @@ export class Repo {
   async saveQuotes(qs: Quote[]): Promise<void> {
     if (!qs.length) return;
     const old = new Map((await this.db.select<Quote>('SELECT * FROM quotes')).map((q) => [q.key, q]));
-    const rows = qs.filter((q) => { const o = old.get(q.key); return !o || q.manual || q.as_of >= o.as_of; }).map((q): Param[] => {
+    const rows = qs.filter((q) => { const o = old.get(q.key); return !o || q.manual || wins(q, o); }).map((q): Param[] => {
       let prev = q.prev_close;
       const o = old.get(q.key);
       if (prev == null && o && !q.manual) {
         const newDay = todayIST(o.as_of) < todayIST(q.as_of);
         prev = !newDay ? o.prev_close : q.as_of - o.as_of < 4 * 86_400_000 ? o.price : null;
       }
-      return [q.key, q.price, q.currency, prev, q.high52, q.low52, q.as_of, q.fetched_at, q.source, q.name, q.manual];
+      return [q.key, q.price, q.currency, prev, q.high52 ?? o?.high52 ?? null, q.low52 ?? o?.low52 ?? null, q.as_of, q.fetched_at, q.source, q.name, q.manual];
     });
     if (rows.length) await this.db.batch([{ sql: 'INSERT OR REPLACE INTO quotes (key,price,currency,prev_close,high52,low52,as_of,fetched_at,source,name,manual) VALUES (?,?,?,?,?,?,?,?,?,?,?)', rows }]);
   }

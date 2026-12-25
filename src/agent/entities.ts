@@ -74,7 +74,7 @@ async function buildHolding(c: OpCtx, base: Holding | null, i: Record<string, un
   if (base && isMasked([i.folio, i.details])) throw new AgentError('invalid', 'A masked value (••••) cannot be saved. Leave that field out to keep it.');
   let symbol = keep('symbol'); let name = (i.name as string | undefined) ?? base?.name ?? ''; let institution = keep('institution');
   const defaults = Object.fromEntries(FIELDS[kind].filter((f) => f.in !== 'root' && f.initial !== undefined).map((f) => [f.key, f.initial!])), details = { ...(base ? base.details : defaults), ...((i.details as object) ?? {}) } as Holding['details'];
-  if (['stock', 'etf', 'reit', 'invit'].includes(kind) && symbol) { symbol = symbol.toUpperCase(); if (!/^[A-Z0-9&-]+(\.(NS|BO))?$/.test(symbol)) throw new AgentError('invalid', 'Use an NSE or BSE symbol such as TCS.NS'); if (!symbol.includes('.')) symbol += '.NS'; }
+  if (['stock', 'etf', 'reit', 'invit', 'sgb'].includes(kind) && symbol) { symbol = symbol.toUpperCase(); if (!/^[A-Z0-9&-]+(\.(NS|BO))?$/.test(symbol)) throw new AgentError('invalid', 'Use an NSE or BSE symbol such as TCS.NS'); if (!symbol.includes('.')) symbol += '.NS'; }
   if (kind === 'mf' && symbol && symbol !== base?.symbol) {
     const [s] = await c.repo.db.select<{ name: string; amc: string; category: string }>('SELECT name, amc, category FROM mf_schemes WHERE code = ?', [symbol]);
     if (s) { name = (i.name as string) || s.name; institution ??= s.amc; const given = (i.details ?? {}) as object; if (!('category' in given)) details.category = mapCategory(s.category, s.name); if (!('plan' in given)) details.plan = isDirectPlan(s.name) ? 'direct' : 'regular'; }

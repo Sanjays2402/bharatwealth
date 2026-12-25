@@ -23,6 +23,7 @@ function classify(desc: string, units: number): TxType {
  * any mismatch is reported instead of being quietly accepted.
  */
 export function parseCAS(lines: string[]): ParseResult {
+  if (/\b(NSDL|CDSL)\b/.test(lines.slice(0, 80).join(' ')) && !lines.some((l) => /Closing Unit Balance/i.test(l))) throw new Error('This is the NSDL or CDSL demat statement, which has no transaction history. Ask CAMS or KFintech for the detailed mutual fund statement, and use a tradebook from your broker for shares.');
   const drafts: ImportDraft[] = [], unread: string[] = [];
   let folio: string | null = null, amc: string | null = null, cur: ImportDraft | null = null, opening = 0, header = '';
   const finish = (closing: number | null) => {

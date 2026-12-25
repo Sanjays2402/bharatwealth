@@ -21,7 +21,7 @@ const YF = 'https://query1.finance.yahoo.com';
 interface YahooMeta { regularMarketPrice: number; regularMarketTime: number; currency: string; chartPreviousClose?: number; fiftyTwoWeekHigh?: number; fiftyTwoWeekLow?: number; longName?: string }
 export const yahoo: ExchangeProvider = {
   id: 'yahoo', label: 'Yahoo Finance (delayed)',
-  disclosure: 'Unofficial public feed for NSE and BSE, delayed by up to 15 minutes. No key needed. It may stop working without notice; your last prices stay available.',
+  disclosure: 'Unofficial public feed for NSE and BSE, delayed by up to 15 minutes. If it ever stops, official closing prices from the exchanges take over by themselves.',
   gapMs: 300,
   async quote(symbol, get, now) {
     const j = JSON.parse(await get(`${YF}/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1d`));
@@ -42,7 +42,9 @@ export const yahoo: ExchangeProvider = {
     return (r?.timestamp ?? []).flatMap((t: number, i: number) => (c[i] ? [{ date: fromUTC(t * 1000 + 5.5 * 3_600_000), close: c[i] }] : []));
   },
 };
-export const EXCHANGE_PROVIDERS: ExchangeProvider[] = [yahoo];
+/** For anyone who would rather not depend on Yahoo at all: closing prices only, straight from the exchanges. */
+export const officialOnly: ExchangeProvider = { id: 'official', label: 'NSE and BSE closing prices only', disclosure: 'Official end-of-day files from the exchanges, published each evening. No prices during the day, and no search by company name.', gapMs: 0, quote: async (s) => { throw new Error(`${s} is priced from the evening file`); } };
+export const EXCHANGE_PROVIDERS: ExchangeProvider[] = [yahoo, officialOnly];
 
 export const INDICES = [
   { symbol: '^NSEI', name: 'NIFTY 50' }, { symbol: '^BSESN', name: 'SENSEX' }, { symbol: '^NSEBANK', name: 'NIFTY Bank' },

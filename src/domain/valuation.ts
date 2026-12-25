@@ -50,7 +50,8 @@ export function quoteKey(h: Pick<Holding, 'id' | 'kind' | 'symbol'>): { key: str
   switch (h.kind) {
     case 'mf': return h.symbol ? { key: `mf:${h.symbol}`, cls: 'nav' } : null;
     case 'stock': case 'etf': case 'reit': case 'invit': return h.symbol ? { key: `ex:${h.symbol}`, cls: 'exchange' } : null;
-    case 'gold': case 'sgb': return { key: 'metal:XAU', cls: 'metal' };
+    case 'sgb': return h.symbol ? { key: `ex:${h.symbol}`, cls: 'exchange' } : { key: 'metal:XAU', cls: 'metal' };
+    case 'gold': return { key: 'metal:XAU', cls: 'metal' };
     case 'silver': return { key: 'metal:XAG', cls: 'metal' };
     case 'crypto': return h.symbol ? { key: `crypto:${h.symbol}`, cls: 'crypto' } : null;
     default: return null;
@@ -58,20 +59,21 @@ export function quoteKey(h: Pick<Holding, 'id' | 'kind' | 'symbol'>): { key: str
 }
 
 const OZ = 31.1034768;
-export interface MetalRate { perGram: number; prevPerGram: number | null; asOf: number; freshness: Freshness; source: string }
+export interface MetalRate { perGram: number; prevPerGram: number | null; asOf: number; freshness: Freshness; source: string; calibrated?: number | null }
 /** 24K rupee price per gram: international spot, converted, plus import duty. Before GST and making charges. */
 export function metalPerGram(metal: 'XAU' | 'XAG', ctx: Ctx): MetalRate | null {
   const m = ctx.quotes.get(`manual:${metal}`);
   if (m) return { perGram: m.price, prevPerGram: null, asOf: m.as_of, freshness: 'manual', source: 'Manual' };
   const spot = ctx.quotes.get(`metal:${metal}`), usd = fxRate('USD', ctx);
   if (!spot || !usd) return null;
-  const f = (p: number) => ((p * usd.rate) / OZ) * (1 + RATES.metals.import_duty);
+  const cal = ctx.quotes.get(`cal:${metal}`), f = (p: number) => ((p * usd.rate) / OZ) * (1 + RATES.metals.import_duty) * (cal?.price ?? 1);
   const fr = freshness(spot, 'metal', ctx.now), asOf = Math.min(spot.as_of, usd.asOf);
   // The rupee price is only as fresh as its older half.
   const live = fr === 'live' && ctx.now - asOf > 30 * 60_000 ? 'delayed' : fr;
   return {
     perGram: f(spot.price), prevPerGram: spot.prev_close ? f(spot.prev_close) : null, asOf,
-    freshness: usd.freshness === 'stale' ? 'stale' : live, source: `${spot.source} spot × USD/INR + ${RATES.metals.import_duty * 100}% duty`,
+    freshness: usd.freshness === 'stale' ? 'stale' : live, calibrated: cal?.as_of ?? null,
+    source: `${spot.source} spot × USD/INR + ${RATES.metals.import_duty * 100}% duty${cal ? ', matched to your local rate' : ''}`,
   };
 }
 export interface FxRate { rate: number; asOf: number; freshness: Freshness; source: string; manual: boolean }
@@ -129,12 +131,12 @@ export function valueHolding(h: Holding, txs: Tx[], ctx: Ctx): Valuation {
     const k = quoteKey(h);
     if (manual) {
       Object.assign(v, { price: manual.price, asOf: manual.as_of, freshness: 'manual', source: 'Manual', basis: 'Price entered by you' });
-    } else if (h.kind === 'gold' || h.kind === 'silver' || h.kind === 'sgb') {
+    } else if (h.kind === 'gold' || h.kind === 'silver' || (h.kind === 'sgb' && !(k && ctx.quotes.has(k.key) && k.cls === 'exchange'))) {
       const m = metalPerGram(h.kind === 'silver' ? 'XAG' : 'XAU', ctx);
       if (m) {
         const purity = h.kind === 'gold' ? (n(d.purity) || 24) / 24 : 1;
         Object.assign(v, { price: m.perGram * purity, asOf: m.asOf, freshness: m.freshness, source: m.source });
-        v.basis = h.kind === 'sgb' ? 'Estimated from the gold rate; the exchange price can differ' : 'Metal value before GST; making charges are not recovered';
+        v.basis = h.kind === 'sgb' ? 'Estimated from the gold rate. Add the NSE code to use its real closing price' : 'Metal value before GST; making charges are not recovered';
         if (m.prevPerGram) v.dayChange = r.units * (m.perGram - m.prevPerGram) * purity;
       }
     } else if (k) {

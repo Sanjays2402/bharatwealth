@@ -5,9 +5,10 @@ import type { Holding, Quote } from '../domain/types';
 import type { FeedStatus, Repo } from '../db/repo';
 import { amfiDate, parseNavAll } from './amfi';
 import { HttpError, type HttpGet } from './http';
+import { latestFileDay, officialCloses } from './official';
 import { crypto, EXCHANGE_PROVIDERS, fxDaily, fxHeadline, HEADLINE_FX, INDICES, metal, npsNav, type ExchangeProvider } from './providers';
 
-export const FEEDS = ['nav', 'exchange', 'indices', 'fx', 'fx_daily', 'metals', 'crypto', 'nps', 'history'] as const;
+export const FEEDS = ['nav', 'official', 'exchange', 'indices', 'fx', 'fx_daily', 'metals', 'crypto', 'nps', 'history'] as const;
 export type Feed = (typeof FEEDS)[number];
 const MIN = 60_000, HOUR = 60 * MIN;
 /** Even a person clicking Refresh repeatedly cannot go faster than this. */
@@ -18,6 +19,7 @@ export function ttl(feed: Feed, now: number): number {
   const open = marketState(now).open;
   switch (feed) {
     case 'nav': return 4 * HOUR;
+    case 'official': return 6 * HOUR;
     case 'exchange': return open ? 5 * MIN : 6 * HOUR;
     case 'indices': return open ? 2 * MIN : 6 * HOUR;
     case 'fx': return HOUR;
@@ -33,6 +35,8 @@ export function isDue(feed: Feed, st: FeedStatus | undefined, now: number, manua
   if (st.retry_at > now) return false;
   if (now - st.last_attempt < MANUAL_FLOOR) return false;
   if (manual || !st.last_success) return true;
+  // The evening files are worth fetching as soon as they exist.
+  if (feed === 'official' && st.last_success < Date.parse(latestFileDay(now) + 'T18:30:00+05:30')) return true;
   // After the close, fetch once more so the final price replaces the last intraday one.
   if ((feed === 'exchange' || feed === 'indices') && !marketState(now).open) {
     const settled = Date.parse(lastSessionDate(now) + 'T15:50:00+05:30');
@@ -63,13 +67,16 @@ export class LiveService {
   async fetchMissing(hs: Holding[]): Promise<boolean> {
     const now = this.now(), have = await this.d.repo.quotes(), p = this.d.provider(), jobs: [string, Feed, () => Promise<Quote[]>][] = [];
     for (const h of hs) {
-      if (['stock', 'etf', 'reit', 'invit'].includes(h.kind) && h.symbol) { const s = h.symbol; jobs.push([`ex:${s}`, 'exchange', async () => [{ key: `ex:${s}`, ...(await p.quote(s, this.d.get, now)) }]]); }
+      if (p.id !== 'official' && ['stock', 'etf', 'reit', 'invit'].includes(h.kind) && h.symbol) { const s = h.symbol; jobs.push([`ex:${s}`, 'exchange', async () => [{ key: `ex:${s}`, ...(await p.quote(s, this.d.get, now)) }]]); }
       else if (h.kind === 'crypto' && h.symbol) { const s = h.symbol; jobs.push([`crypto:${s}`, 'crypto', async () => (await crypto([s], this.d.get, now)).quotes]); }
       else if (h.kind === 'nps') for (const c of ['e', 'c', 'g', 'a']) { const s = String(h.details[`${c}_code`] ?? ''); if (s) jobs.push([`nps:${s}`, 'nps', async () => [await npsNav(s, this.d.get, now)]]); }
     }
     const due = jobs.filter(([k, f], i) => !have.has(k) && jobs.findIndex((j) => j[0] === k) === i && !this.running.has(f) && (this.status.get(f)?.retry_at ?? 0) <= now && now - (this.tried.get(k) ?? 0) >= 600_000);
     let got = false;
     for (const [i, [k, , run]] of due.entries()) { this.tried.set(k, now); if (i) await this.pause(p.gapMs); try { await this.d.repo.saveQuotes(await run()); got = true; } catch (e) { if (e instanceof HttpError && e.status === 429) break; } }
+    // Whatever the first source could not price may be in the exchanges' own file.
+    const after = await this.d.repo.quotes(), left = hs.filter((h) => ['stock', 'etf', 'reit', 'invit', 'sgb'].includes(h.kind) && h.symbol && !after.has(`ex:${h.symbol}`)).map((h) => h.symbol!);
+    if (left.length && !this.running.has('official') && now - (this.tried.get('official') ?? 0) >= 600_000) { this.tried.set('official', now); try { await this.d.repo.saveQuotes(await officialCloses(left, this.d.get, now, () => this.pause(500))); got = true; } catch { /* the regular turn will report it */ } }
     return got;
   }
   private async run(feed: Feed, holdings: Holding[]) {
@@ -123,8 +130,9 @@ export class LiveService {
         }
         return [];
       }
-      case 'exchange': return this.each(symbols('stock', 'etf', 'reit', 'invit'), p.gapMs, async (s) => ({ key: `ex:${s}`, ...(await p.quote(s, get, now)) }));
-      case 'indices': return this.each(INDICES.map((i) => i.symbol), p.gapMs, async (s) => ({ key: `idx:${s}`, ...(await p.quote(s, get, now)) }));
+      case 'official': await repo.saveQuotes(await officialCloses(symbols('stock', 'etf', 'reit', 'invit', 'sgb'), get, now, () => this.pause(500))); return [];
+      case 'exchange': if (p.id === 'official') return []; return this.each(symbols('stock', 'etf', 'reit', 'invit'), p.gapMs, async (s) => ({ key: `ex:${s}`, ...(await p.quote(s, get, now)) }));
+      case 'indices': if (p.id === 'official') return []; return this.each(INDICES.map((i) => i.symbol), p.gapMs, async (s) => ({ key: `idx:${s}`, ...(await p.quote(s, get, now)) }));
       case 'fx': return this.each(HEADLINE_FX, 200, (c) => fxHeadline(c, get, now));
       case 'fx_daily': await repo.saveQuotes(await fxDaily(CURRENCIES.map((c) => c.code).filter((c) => c !== 'INR'), get, now)); return [];
       case 'metals': return this.each(['XAU', 'XAG'], 200, (s) => metal(s as 'XAU', get, now));

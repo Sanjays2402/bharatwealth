@@ -15,7 +15,7 @@ export const httpGet: HttpGet = async (url) => {
   const signal = AbortSignal.timeout(45_000);
   if (isTauri()) {
     const { fetch: nativeFetch } = await import('@tauri-apps/plugin-http');
-    res = await nativeFetch(url, { signal, headers: { 'User-Agent': 'Mozilla/5.0 (BharatWealth desktop)' } });
+    res = await nativeFetch(url, { signal, headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) BharatWealth' } });
   } else if (typeof window !== 'undefined') res = await fetch(`/proxy/${u.host}${u.pathname}${u.search}`, { signal });
   else res = await fetch(url, { signal, headers: { 'User-Agent': 'Mozilla/5.0' } });
   if (!res.ok) {

@@ -16,7 +16,7 @@ const HINT: Partial<Record<Kind, string>> = { mf: 'SIP, lump sum, ELSS, index', 
 let npsList: Promise<{ code: string; name: string }[]> | null = null;
 
 function Input({ f, v, err, onChange, onPick }: { f: Field; v: string | boolean; err?: string; onChange(x: string | boolean): void; onPick(name: string, extra?: Values): void }) {
-  const { repo, live, settings } = useApp(), id = 'f-' + f.key;
+  const { repo, live, settings, quotes } = useApp(), id = 'f-' + f.key;
   if (f.type === 'check') return <label className="check field wide" style={{ display: 'flex' }}><input type="checkbox" checked={!!v} onChange={(e) => onChange(e.target.checked)} /><span style={{ color: 'inherit' }}>{f.label}{f.help && <small> {f.help}</small>}</span></label>;
   const s = String(v ?? '');
   const provider = EXCHANGE_PROVIDERS.find((p) => p.id === settings.provider) ?? EXCHANGE_PROVIDERS[0];
@@ -27,6 +27,7 @@ function Input({ f, v, err, onChange, onPick }: { f: Field; v: string | boolean;
       onPick={(x) => { onChange(x.code); onPick(x.name, { category: mapCategory(x.category ?? '', x.name), plan: isDirectPlan(x.name) ? 'direct' : 'regular', institution: x.amc ?? '' }); }} />; break;
     case 'symbol': input = <Picker<SymbolHit> id={id} value={s} placeholder="Reliance" onText={onChange} search={(q) => provider.search?.(q, httpGet) ?? Promise.resolve([])} label={(x) => ({ key: x.symbol, main: x.name, note: `${x.exchange} · ${x.symbol}` })} onPick={(x) => { onChange(x.symbol); onPick(x.name); }} />; break;
     case 'coin': input = <Picker id={id} value={s} placeholder="Bitcoin" onText={onChange} search={async (q) => live.coins.filter((c) => `${c.symbol} ${c.name}`.toLowerCase().includes(q.toLowerCase()))} label={(x) => ({ key: x.id, main: x.name, note: x.symbol })} onPick={(x) => { onChange(x.id); onPick(x.name); }} />; break;
+    case 'bond': input = <Picker id={id} value={s} placeholder="SGBAUG28V" onText={onChange} search={async (q) => [...quotes.values()].filter((x) => /^ex:SGB/.test(x.key) && x.key.toLowerCase().includes(q.toLowerCase())).slice(0, 45)} label={(x) => ({ key: x.key, main: x.key.slice(3), note: `Last close ${formatMoney(x.price, 'INR', { decimals: 2 })}` })} onPick={(x) => onChange(x.key.slice(3))} />; break;
     case 'nps': input = <Picker id={id} value={s} placeholder="HDFC tier I" onText={onChange} search={async (q) => { npsList ??= npsSchemes(httpGet); try { const w = q.toLowerCase().split(/\s+/); return (await npsList).filter((x) => w.every((y) => `${x.code} ${x.name}`.toLowerCase().includes(y))).slice(0, 30); } catch (e) { npsList = null; throw e; } }} label={(x) => ({ key: x.code, main: x.name, note: x.code })} onPick={(x) => onChange(x.code)} />; break;
     default: input = <input id={id} value={s} type={f.type === 'date' ? 'date' : 'text'} inputMode={f.type === 'number' || f.type === 'pct' ? 'decimal' : undefined} list={f.list && id + '-dl'} aria-invalid={!!err} aria-describedby={err ? id + '-e' : undefined} onChange={(e) => onChange(f.type === 'number' || f.type === 'pct' ? e.target.value.replace(/[₹,\s]/g, '') : e.target.value)} />;
   }
@@ -52,7 +53,7 @@ export function HoldingForm({ kind, holding, onClose, onBack }: { kind: Kind; ho
     if (Object.keys(e).length) return;
     setBusy(true);
     const { root, details } = toRecord(kind, v), id = holding?.id ?? newId();
-    if (kind === 'stock' || kind === 'etf' || kind === 'reit' || kind === 'invit') { const s = root.symbol!.toUpperCase(); root.symbol = /\.(NS|BO)$/.test(s) ? s : s + '.NS'; }
+    if (['stock', 'etf', 'reit', 'invit', 'sgb'].includes(kind) && root.symbol) { const s = root.symbol!.toUpperCase(); root.symbol = /\.(NS|BO)$/.test(s) ? s : s + '.NS'; }
     // Fields this form does not show (added by an import, say) are kept.
     const h: Holding = { id, profile_id: owner, kind, name: autoName(kind, v, unit || kind === 'mf' ? name : null), symbol: root.symbol ?? null, institution: root.institution ?? null, folio: root.folio ?? null, details: { ...Object.fromEntries(Object.entries(holding?.details ?? {}).filter(([k]) => !FIELDS[kind].some((f) => f.key === k))), ...details }, notes: notes.trim() || null, created_at: '' };
     if (FIELDS[kind].some((f) => f.key === 'name')) h.name = String(v.name).trim();

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "BharatWealth",
+  "version": "../package.json",
+  "identifier": "in.bharatwealth.desktop",
+  "build": { "beforeDevCommand": "npm run dev", "devUrl": "http://localhost:14370", "beforeBuildCommand": "npm run build", "frontendDist": "../dist" },
+  "app": {
+    "windows": [{ "label": "main", "title": "BharatWealth", "width": 1280, "height": 860, "minWidth": 420, "minHeight": 560 }],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true, "targets": ["dmg", "app", "nsis", "msi"], "category": "Finance", "copyright": "BharatWealth",
+    "shortDescription": "Investment tracker for Indian investors", "externalBin": ["binaries/bharatwealth-agent"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "macOS": { "minimumSystemVersion": "12.0" }, "windows": { "webviewInstallMode": { "type": "downloadBootstrapper" } }
+  },
+  "plugins": { "updater": { "pubkey": "", "endpoints": ["https://github.com/Sanjays2402/bharatwealth/releases/latest/download/latest.json"] } }
+}

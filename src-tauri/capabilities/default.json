@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What the app window may do. Network access is limited to the price sources in src/live/hosts.json.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default", "dialog:allow-save", "updater:default", "process:allow-restart",
+    { "identifier": "http:default", "allow": [
+      { "url": "https://portal.amfiindia.com/*" }, { "url": "https://query1.finance.yahoo.com/*" }, { "url": "https://open.er-api.com/*" },
+      { "url": "https://api.gold-api.com/*" }, { "url": "https://api.coingecko.com/*" }, { "url": "https://npsnav.in/*" }
+    ] }
+  ]
+}

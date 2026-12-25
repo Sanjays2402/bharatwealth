@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "last_verified": "2026-12-25",
+  "small_savings": {
+    "period": "1 Oct to 31 Dec 2026", "valid_to": "2026-12-31", "last_verified": "2026-12-25",
+    "source": "Ministry of Finance memorandum of 30 Sep 2026, as reported by moneynwealth.in",
+    "url": "https://www.moneynwealth.in/insights/small-savings-interest-rates-oct-dec-2026",
+    "schemes": [
+      { "id": "ppf", "name": "Public Provident Fund (PPF)", "rate": 7.1, "tenure": "15 years", "payout": "Credited yearly", "limit": "₹500 to ₹1,50,000 a year" },
+      { "id": "ssy", "name": "Sukanya Samriddhi (SSY)", "rate": 8.2, "tenure": "21 years", "payout": "Credited yearly", "limit": "₹250 to ₹1,50,000 a year" },
+      { "id": "scss", "name": "Senior Citizens Savings (SCSS)", "rate": 8.2, "tenure": "5 years", "payout": "Paid quarterly", "limit": "Up to ₹30,00,000" },
+      { "id": "nsc", "name": "National Savings Certificate (NSC)", "rate": 7.7, "tenure": "5 years", "payout": "At maturity", "limit": "₹1,000 minimum" },
+      { "id": "kvp", "name": "Kisan Vikas Patra (KVP)", "rate": 7.5, "tenure": "115 months", "payout": "Doubles at maturity", "limit": "₹1,000 minimum", "months": 115 },
+      { "id": "mis", "name": "Monthly Income Scheme (MIS)", "rate": 7.4, "tenure": "5 years", "payout": "Paid monthly", "limit": "₹9,00,000 single, ₹15,00,000 joint" },
+      { "id": "rd", "name": "Post Office RD", "rate": 6.7, "tenure": "5 years", "payout": "At maturity", "limit": "₹100 a month minimum" },
+      { "id": "td1", "name": "Post Office TD, 1 year", "rate": 6.9, "tenure": "1 year", "payout": "Paid yearly", "limit": "₹1,000 minimum" },
+      { "id": "td2", "name": "Post Office TD, 2 years", "rate": 7.0, "tenure": "2 years", "payout": "Paid yearly", "limit": "₹1,000 minimum" },
+      { "id": "td3", "name": "Post Office TD, 3 years", "rate": 7.1, "tenure": "3 years", "payout": "Paid yearly", "limit": "₹1,000 minimum" },
+      { "id": "td5", "name": "Post Office TD, 5 years", "rate": 7.5, "tenure": "5 years", "payout": "Paid yearly", "limit": "₹1,000 minimum" }
+    ]
+  },
+  "policy": {
+    "effective": "2026-12-04", "last_verified": "2026-12-25",
+    "source": "RBI press release 2026-2027/1638, as reported by SCC Online",
+    "url": "https://www.scconline.com/blog/post/2026/12/05/rbi-monetary-policy-december-2026-repo-rate-6-percent/",
+    "items": [ { "name": "Repo rate", "rate": 6.0 }, { "name": "Standing Deposit Facility", "rate": 5.75 }, { "name": "Marginal Standing Facility", "rate": 6.25 } ]
+  },
+  "epf": {
+    "rate": 8.25, "year": "FY 2025-26", "note": "FY 2026-27 is not declared yet; projections assume the last declared rate.", "last_verified": "2026-12-25",
+    "source": "EPFO circular of 1 Jul 2026, as reported by AscentHR", "url": "https://ascent-hr.com/notification/epfo-notifies-8-25-interest-rate-on-epf-deposits-for-2025-26/",
+    "wage_ceiling": 15000,
+    "withdrawal": "Under the EPF Scheme 2026, members with 12 months of membership can withdraw for essential needs, housing or special circumstances, keeping a minimum balance of 25% of contributions. A cut to 10% was approved in November 2026 but had not been notified when last checked."
+  },
+  "nps": {
+    "note": "Market linked: there is no fixed rate. Returns depend on your E/C/G/A allocation and fund manager.", "last_verified": "2026-12-25",
+    "source": "PFRDA exit rules notified Dec 2025, as reported by npscalculator.org.in", "url": "https://npscalculator.org.in/nps-withdrawal-rules/",
+    "rules": { "lump_sum_max": 0.8, "premature_lump_sum_max": 0.2, "full_withdrawal_below": 800000, "tax_free_share": 0.6 },
+    "government_rules": { "lump_sum_max": 0.6, "premature_lump_sum_max": 0.2, "full_withdrawal_below": 800000, "tax_free_share": 0.6 }
+  },
+  "fd": {
+    "as_of": "2026-12-04", "last_verified": "2026-12-25",
+    "note": "Highest rate on any tenure, deposits under ₹3 crore. Several banks were raising rates after the 4 December RBI hike, so check the bank before you book.",
+    "source": "Upstox News, December 2026", "url": "https://upstox.com/news/personal-finance/investing/fixed-deposit-fd-interest-rates-in-december-2026-sbi-hdfc-bank-and-other-banks-compared-check-highest-returns-and-rbi-mpc-impact/article-204445/",
+    "banks": [
+      { "name": "State Bank of India", "general": 6.4, "senior": 7.05 },
+      { "name": "HDFC Bank", "general": 6.6, "senior": 7.2 },
+      { "name": "ICICI Bank", "general": 6.6, "senior": 7.2 },
+      { "name": "Axis Bank", "general": 6.5, "senior": 7.25 },
+      { "name": "Kotak Mahindra Bank", "general": 6.8, "senior": 7.3 }
+    ]
+  },
+  "tax": {
+    "fy": "FY 2026-27", "last_verified": "2026-12-25",
+    "source": "Income-tax Act 2025 summaries (TaxGuru, calcguru.in)", "url": "https://taxguru.in/income-tax/capital-gains-income-tax-act-2025-tax-period-2026-27.html",
+    "equity_stcg": 0.2, "equity_ltcg": 0.125, "equity_exemption": 125000, "other_ltcg": 0.125, "crypto": 0.3, "cess": 0.04,
+    "tds": { "bank": 50000, "bank_senior": 100000, "nbfc": 10000, "rate": 0.1, "rate_no_pan": 0.2, "nro_rate": 0.312 }
+  },
+  "lrs": {
+    "usd_limit": 250000, "threshold": 1000000, "rates": { "investment": 0.2, "gift": 0.2, "travel": 0.2, "education": 0.02, "medical": 0.02, "education_loan": 0, "tour": 0.02, "other": 0.2 }, "no_threshold": ["tour"], "nro_usd_limit": 1000000,
+    "last_verified": "2026-12-25", "source": "FY 2026-27 TCS rates as reported by agrawalkhandelwal.com; the limit on tour packages varies between sources", "url": "https://agrawalkhandelwal.com/blog/tcs-foreign-remittance-lrs-rates-fy2026-27"
+  },
+  "metals": {
+    "import_duty": 0.15, "gst": 0.03, "effective": "2026-05-13", "last_verified": "2026-12-25",
+    "source": "MMTC-PAMP and CNBC on the 13 May 2026 duty change", "url": "https://www.mmtcpamp.com/blog/blog-detail/gold-silver-import-duty-hike"
+  },
+  "history": {
+    "ppf": [
+      { "from": "2000-04-01", "rate": 11 }, { "from": "2001-03-01", "rate": 9.5 }, { "from": "2002-03-01", "rate": 9 }, { "from": "2003-03-01", "rate": 8 },
+      { "from": "2011-12-01", "rate": 8.6 }, { "from": "2012-04-01", "rate": 8.8 }, { "from": "2013-04-01", "rate": 8.7 }, { "from": "2016-04-01", "rate": 8.1 },
+      { "from": "2016-10-01", "rate": 8.0 }, { "from": "2017-04-01", "rate": 7.9 }, { "from": "2017-07-01", "rate": 7.8 }, { "from": "2018-01-01", "rate": 7.6 },
+      { "from": "2018-10-01", "rate": 8.0 }, { "from": "2019-07-01", "rate": 7.9 }, { "from": "2020-04-01", "rate": 7.1 }
+    ],
+    "ssy": [
+      { "from": "2014-12-01", "rate": 9.1 }, { "from": "2015-04-01", "rate": 9.2 }, { "from": "2016-04-01", "rate": 8.6 }, { "from": "2016-10-01", "rate": 8.5 },
+      { "from": "2017-04-01", "rate": 8.4 }, { "from": "2017-07-01", "rate": 8.3 }, { "from": "2018-01-01", "rate": 8.1 }, { "from": "2018-10-01", "rate": 8.5 },
+      { "from": "2019-07-01", "rate": 8.4 }, { "from": "2020-04-01", "rate": 7.6 }, { "from": "2023-04-01", "rate": 8.0 }, { "from": "2024-01-01", "rate": 8.2 }
+    ],
+    "epf": [
+      { "from": "2010-04-01", "rate": 9.5 }, { "from": "2011-04-01", "rate": 8.25 }, { "from": "2012-04-01", "rate": 8.5 }, { "from": "2013-04-01", "rate": 8.75 },
+      { "from": "2015-04-01", "rate": 8.8 }, { "from": "2016-04-01", "rate": 8.65 }, { "from": "2017-04-01", "rate": 8.55 }, { "from": "2018-04-01", "rate": 8.65 },
+      { "from": "2019-04-01", "rate": 8.5 }, { "from": "2021-04-01", "rate": 8.1 }, { "from": "2022-04-01", "rate": 8.15 }, { "from": "2023-04-01", "rate": 8.25 }
+    ]
+  }
+}

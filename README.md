@@ -1,0 +1,54 @@
+# BharatWealth
+
+A desktop app for macOS and Windows that tracks everything a family owns in India, in one place: mutual funds, stocks, ETFs, REITs, FDs, RDs, PPF, EPF, NPS, SSY, SCSS, NSC, KVP, MIS, bonds, gold, silver, SGBs, crypto, property, ULIPs and chit funds. Rupees use lakh and crore, with an optional second currency for NRIs. English and Hindi.
+
+There is no account and no server. Your data is one SQLite file on your computer.
+
+## What works
+- **Money:** XIRR, FIFO lots, long and short term gains per person, ELSS lock-in, LTCG exemption, TDS, PPF interest by the 5th-of-month rule, EPF, NPS exit split, ULIP return after charges, regular-plan cost, NIFTY 50 comparison, goals, eight calculators, LRS and NRO limits.
+- **Prices:** AMFI NAVs, NSE and BSE (delayed), 39 currencies, gold and silver, 50 coins, five indices, NPS NAVs. Every price says how old it is, and "Live" is used only for feeds minutes old.
+- **Import:** CAMS/KFintech statements (PDF), broker CSV and XLSX, fund confirmation emails. You check everything before it is saved.
+- **Safety:** encrypted export and restore, daily local backups.
+
+## Works with your AI agent
+Any agent that supports MCP, HTTP or a command line can use it. Nothing is tied to one vendor.
+1. In the app, open **AI agents** and turn on access.
+2. Create a token. Start with *Read only*.
+3. Paste the block shown there into your agent's MCP settings and ask: *"What matures in the next 90 days?"*
+
+Changes wait for your approval by default. See [docs/agent-integration.md](docs/agent-integration.md).
+
+## Develop
+Needs Node 26. The desktop shell also needs Rust and the [Tauri prerequisites](https://tauri.app/start/prerequisites/).
+```
+npm install
+npm run dev          # browser preview on http://localhost:14370
+npm run typecheck
+npm test
+npm run e2e          # uses Edge on Windows, Chromium elsewhere
+npm run test:live    # asks the real price feeds
+npm run agent:docs   # regenerates AGENTS.md, SKILL.md, OpenAPI and the import schema
+```
+Installers: run the **Installers** workflow on GitHub, or locally `npm run agent:binary -- <rust target>` then `npx tauri build`.
+
+**Automatic updates** are built in but need a signing key that only you should hold. Run `npx tauri signer generate`, put the public key in `src-tauri/tauri.conf.json`, and add the private key as the `TAURI_SIGNING_PRIVATE_KEY` repository secret. Installers are not yet signed with Apple or Microsoft certificates, so both systems will warn on first launch.
+
+## Where things are
+| Folder | What |
+|---|---|
+| `src/domain` | All finance logic. Plain functions, no UI |
+| `src/data/rates.json` | Interest and tax rates, each with a source and last-checked date |
+| `src/live` | Price providers, refresh timing, freshness |
+| `src/agent`, `agent` | One list of operations and one permission check, behind MCP, HTTP, CLI and inbox |
+| `src/extensions` | Hooks for future cloud sync and broker import. Nothing is implemented |
+| `src-tauri` | Desktop shell |
+
+## Know the limits
+- Stock prices come from an unofficial Yahoo Finance feed that could stop. Add another in `src/live/providers.ts`.
+- Gold is spot price plus duty, not MCX, which has no free feed. SGBs follow the gold rate. You can set either yourself.
+- Tax figures are estimates. They leave out surcharge, carried-forward losses, 2018 grandfathering and indexation.
+- Rates were checked on 25 December 2026, mostly from news reports. Small savings rates change every quarter.
+- The database is not encrypted on disk. Use FileVault or BitLocker.
+- The statement reader was tested on invented statements in the CAMS layout, not on a real one.
+
+This is record keeping, not financial advice. Design notes: [DESIGN.md](DESIGN.md).

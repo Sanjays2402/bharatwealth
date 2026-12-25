@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-agent
+src-tauri/target
+src-tauri/gen
+src-tauri/binaries
+test-results
+playwright-report
+*.bharatwealth
+*.db
+*.db-*
+*.key
+.env*

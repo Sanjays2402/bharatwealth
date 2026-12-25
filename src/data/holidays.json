@@ -1,0 +1,19 @@
+{
+  "covers_from": "2026-12-01",
+  "covers_to": "2027-12-31",
+  "last_verified": "2026-12-25",
+  "source": "NSE circular FAOP78112 and exchange holiday lists as published by market sites",
+  "holidays": [
+    { "date": "2026-12-25", "name": "Christmas" },
+    { "date": "2027-01-26", "name": "Republic Day" },
+    { "date": "2027-03-10", "name": "Id-ul-Fitr" },
+    { "date": "2027-03-22", "name": "Holi" },
+    { "date": "2027-03-26", "name": "Good Friday" },
+    { "date": "2027-04-14", "name": "Dr Ambedkar Jayanti" },
+    { "date": "2027-04-15", "name": "Ram Navami" },
+    { "date": "2027-04-19", "name": "Mahavir Jayanti" },
+    { "date": "2027-05-17", "name": "Bakri Id" },
+    { "date": "2027-06-16", "name": "Muharram" },
+    { "date": "2027-10-29", "name": "Diwali Laxmi Pujan" }
+  ]
+}

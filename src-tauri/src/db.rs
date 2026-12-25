@@ -114,7 +114,7 @@ fn list(db: &Db) -> Result<Vec<BackupFile>, String> {
             name.ends_with(".db").then_some(BackupFile { name, created, size: m.len() })
         })
         .collect();
-    v.sort_by(|a, b| b.created.cmp(&a.created));
+    v.sort_by_key(|b| std::cmp::Reverse(b.created));
     Ok(v)
 }
 

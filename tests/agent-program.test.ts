@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
@@ -14,7 +14,8 @@ afterAll(() => w.done());
 describe('the program', () => {
   it('speaks MCP over standard input and output', async () => {
     const t = new StdioClientTransport({ command: process.execPath, args: [bin, 'mcp', '--db', w.file], env: { ...(process.env as Record<string, string>), BHARATWEALTH_TOKEN: w.tokens.full } }), c = new Client({ name: 'stdio agent', version: '1' }); await c.connect(t);
-    const r: any = await c.callTool({ name: 'create_holding', arguments: STOCK }); expect(JSON.parse(r.content[0].text).status).toBe('done'); await c.close(); expect((await w.repo.holdings())[0].symbol).toBe('TCS.NS');
+    const r: any = await c.callTool({ name: 'create_holding', arguments: STOCK }); expect(JSON.parse(r.content[0].text).status).toBe('done');
+    const doc: any = await c.callTool({ name: 'import_document', arguments: { filename: 'cas.pdf', content_base64: readFileSync('tests/fixtures/cas-sample.pdf').toString('base64'), dry_run: true } }); expect(JSON.parse(doc.content[0].text).data.created).toBe(1); await c.close(); expect((await w.repo.holdings())[0].symbol).toBe('TCS.NS');
   });
   it('serves HTTP on 127.0.0.1 and stops when killed', async () => {
     const p = spawn(process.execPath, [bin, 'serve', '--db', w.file], { stdio: ['ignore', 'ignore', 'pipe'] }); await new Promise<void>((ok, no) => { p.stderr.on('data', (d) => String(d).includes('127.0.0.1') && ok()); p.on('exit', () => no(new Error('stopped early'))); });

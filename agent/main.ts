@@ -29,6 +29,6 @@ async function serve(file: string, parent: number | null) {
 const argv = process.argv.slice(2), { words, flags } = splitArgs(argv), db = flags.get('db'), file = typeof db === 'string' ? db : defaultDb();
 const fatal = (e: unknown) => { console.error(e instanceof Error ? e.message : e); process.exitCode = 1; };
 if (words[0] === 'serve') serve(file, Number(flags.get('parent')) || null).catch(fatal);
-else if (words[0] === 'mcp') { try { const s = createMcp(new Gate(new Repo(openDb(file))), process.env.BHARATWEALTH_TOKEN || null, version); s.connect(new StdioServerTransport()).catch(fatal); } catch (e) { fatal(e); } }
+else if (words[0] === 'mcp') { console.log = console.error; /* standard output belongs to the protocol */ try { const s = createMcp(new Gate(new Repo(openDb(file))), process.env.BHARATWEALTH_TOKEN || null, version); s.connect(new StdioServerTransport()).catch(fatal); } catch (e) { fatal(e); } }
 else if (words[0] === 'openapi') console.log(JSON.stringify(openapi(version), null, 2));
 else runCommand(argv, () => new Gate(new Repo(openDb(file))), { out: (s) => console.log(s), err: (s) => console.error(s), stdin: () => readFileSync(0, 'utf8'), env: process.env }).then((c) => { process.exitCode = c; }, fatal);

@@ -11,7 +11,7 @@ export async function pdfLines(data: Uint8Array, password?: string): Promise<str
   if (typeof window === 'undefined') (globalThis as { pdfjsWorker?: unknown }).pdfjsWorker ??= await import('pdfjs-dist/build/pdf.worker.mjs' as string);
   else pdf.GlobalWorkerOptions.workerSrc = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
   let doc;
-  try { doc = await pdf.getDocument({ data, password }).promise; }
+  try { doc = await pdf.getDocument({ data, password, verbosity: 0 }).promise; }
   catch (e) { if ((e as Error).name === 'PasswordException') throw new PasswordNeeded(!!password); throw new Error('This file could not be read as a PDF'); }
   const lines: string[] = [];
   for (let p = 1; p <= doc.numPages; p++) {

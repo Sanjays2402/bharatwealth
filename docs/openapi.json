@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "BharatWealth local API",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Runs only on the owner's computer, only while they have agent access switched on. Amounts are rupees unless a field says otherwise; dates are YYYY-MM-DD in India time."
   },
   "servers": [

@@ -38,6 +38,10 @@ It is **off by default**. The owner turns it on in the app under **AI agents** a
 | `search_funds` | `GET /v1/funds` | `funds search` | read | Search mutual funds |
 | `list_profiles` | `GET /v1/profiles` | `profiles list` | read | List people |
 | `get_goal_progress` | `GET /v1/goal-progress` | `goals progress` | read | Goal progress |
+| `get_cash_flow` | `GET /v1/cash-flow` | `cash-flow` | read | Money in and out |
+| `get_target_mix` | `GET /v1/target-mix` | `target-mix` | read | Target mix |
+| `simulate_sale` | `GET /v1/simulate-sale` | `simulate sale` | read | What if I sell |
+| `list_missed_instalments` | `GET /v1/missed-instalments` | `plans missed` | read | Instalments not recorded |
 | `get_settings` | `GET /v1/settings` | `settings` | read | Display settings |
 | `list_events` | `GET /v1/events` | `events` | read | What changed |
 | `export_data` | `GET /v1/export` | `export` | read | Export everything |

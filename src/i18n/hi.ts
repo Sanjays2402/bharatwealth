@@ -89,4 +89,5 @@ export const HI: Record<string, string> = {
   "Estimates only.": "केवल अनुमान।",
   "All": "सभी",
   Loans: 'कर्ज़', 'Your equity': 'आपकी इक्विटी', Difference: 'अंतर', 'Already taken off net worth': 'कुल संपत्ति से घटाया जा चुका है', 'All dates': 'सभी तारीखें', 'All markets': 'सभी बाज़ार',
+  Find: 'खोजें', 'Target mix': 'लक्षित मिश्रण', 'how far you are from it, and how to get back': 'आप इससे कितना दूर हैं, और वापस कैसे आएँ', 'Money in and out': 'आने और जाने वाला पैसा', 'already arranged for the next 12 months': 'अगले 12 महीनों के लिए पहले से तय', 'Before 31 March': '31 मार्च से पहले', 'Family record': 'परिवार का रिकॉर्ड',
 };

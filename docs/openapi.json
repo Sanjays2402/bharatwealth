@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "BharatWealth local API",
-    "version": "0.2.1",
+    "version": "0.3.0",
     "description": "Runs only on the owner's computer, only while they have agent access switched on. Amounts are rupees unless a field says otherwise; dates are YYYY-MM-DD in India time."
   },
   "servers": [
@@ -853,6 +853,399 @@
         "operationId": "get_goal_progress",
         "summary": "Goal progress",
         "description": "For each goal: cost after inflation, what linked investments could grow to, and the monthly SIP that closes the gap.",
+        "tags": [
+          "Read"
+        ],
+        "x-access-level": "read",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Only this person",
+              "type": "string",
+              "pattern": "^[\\w.:-]{1,80}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AgentName"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, wrong or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Agent access is off, or this token may not do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input did not pass validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cash-flow": {
+      "get": {
+        "operationId": "get_cash_flow",
+        "summary": "Money in and out",
+        "description": "Month by month for up to 24 months: interest, maturities, SIPs, instalments and premiums already arranged. Dividends and rent are not included.",
+        "tags": [
+          "Read"
+        ],
+        "x-access-level": "read",
+        "parameters": [
+          {
+            "name": "months",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 24
+            }
+          },
+          {
+            "name": "profile_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Only this person",
+              "type": "string",
+              "pattern": "^[\\w.:-]{1,80}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AgentName"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, wrong or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Agent access is off, or this token may not do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input did not pass validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/target-mix": {
+      "get": {
+        "operationId": "get_target_mix",
+        "summary": "Target mix",
+        "description": "Current share of each asset class against the target the owner set, and how to split new money.",
+        "tags": [
+          "Read"
+        ],
+        "x-access-level": "read",
+        "parameters": [
+          {
+            "name": "new_money",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000000000000
+            }
+          },
+          {
+            "name": "profile_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Only this person",
+              "type": "string",
+              "pattern": "^[\\w.:-]{1,80}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AgentName"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, wrong or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Agent access is off, or this token may not do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input did not pass validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulate-sale": {
+      "get": {
+        "operationId": "simulate_sale",
+        "summary": "What if I sell",
+        "description": "Gain, tax and money in hand if some units were sold today. Records nothing. Price defaults to the latest one.",
+        "tags": [
+          "Read"
+        ],
+        "x-access-level": "read",
+        "parameters": [
+          {
+            "name": "holding_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\w.:-]{1,80}$"
+            }
+          },
+          {
+            "name": "units",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 10000000000000
+            }
+          },
+          {
+            "name": "price",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 10000000000000
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AgentName"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, wrong or revoked token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Agent access is off, or this token may not do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input did not pass validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/missed-instalments": {
+      "get": {
+        "operationId": "list_missed_instalments",
+        "summary": "Instalments not recorded",
+        "description": "SIP, SWP and STP dates in the last year with nothing recorded. The owner can fill these in from the app.",
         "tags": [
           "Read"
         ],

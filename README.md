@@ -63,6 +63,9 @@ Each person in the family gets their own profile, so your parents' deposits don'
 - **₹11,87,239, never ₹1,187,239.** Lakhs and crores throughout. NRIs also see the total in their own currency.
 - **Regular plans are flagged**, along with what the commission could cost you over 10 and 20 years.
 - **Old shares are taxed properly.** Anything bought before February 2018 uses its 31 January 2018 price, which ships with the app.
+- **Missed SIPs fill themselves in.** The app spots instalments you haven't recorded and works out the units from that day's official NAV. You confirm before anything is saved.
+- **You can check a sale before you make it.** See the gain, the tax and what's left, and whether waiting a few weeks would cost you less.
+- **It watches the 31 March deadline**, showing which gains still fit in each person's tax-free limit.
 - **ULIPs show their real return**, counting every premium you paid.
 - **A chit fund you've already won counts as a loan** until the last instalment is paid.
 
@@ -85,6 +88,10 @@ To update, install the new version over the old one. Your data stays put.
 
 Import a CAMS or KFintech statement for mutual funds, or a holdings file or tradebook from your broker. You see everything the app found before any of it is saved. If you only want to look around first, choose **Try a sample family** on the first screen.
 
+## For your family
+
+Most families have one person who knows where everything is. The **Family record** under Reports puts it on paper: each account, where it's held, its number, the nominee, and who to call. It also lists the accounts where no nominee is noted, which is worth fixing while it's easy.
+
 ## Works with your AI agent
 
 <img src="docs/images/agents.png" align="right" width="440" alt="An agent's request to change a property's value, waiting for approval with the old and new amounts side by side">
@@ -99,7 +106,7 @@ Then ask it something like *"What matures in the next 90 days?"*
 
 This is off until you turn it on. Unless you change the setting, nothing an agent does is saved until you approve it. Account numbers are masked, and PANs are never shared.
 
-[Setup guide and 20 things to ask](docs/agent-integration.md)
+[Setup guide and things to ask](docs/agent-integration.md)
 
 <br clear="right">
 

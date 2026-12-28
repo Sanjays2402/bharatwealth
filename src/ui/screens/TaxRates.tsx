@@ -5,6 +5,7 @@ import { longTermFrom, propertySale, taxClassOf, taxPeople, familyTax, termOf, t
 import { RATES } from '../../domain/valuation';
 import { Money, PageTitle, Section, Source, useT, useView } from '../common';
 import { SentAbroad } from './Extras';
+import { HarvestSection } from './Planning';
 import { useApp } from '../store';
 import { Dialog } from '../common';
 import { ratesReview } from '../../domain/rates';
@@ -25,6 +26,7 @@ export function Tax() {
       {fy === 2024 && <div className="notice">Sales before 23 July 2024 were taxed at the old rates. This page applies today's rates to the whole year.</div>}
       {rows.length ? <div className="table-wrap"><table><thead><tr><th>Sold</th><th>{t('Name')}</th><th>Bought</th><th>Taxed as</th><th className="r">Cost</th><th className="r">Received</th><th className="r">{t('Gain')}</th></tr></thead><tbody>{rows.map((r, i) => <tr key={i} className="click" onClick={() => go('holdings', r.h.id)}><td className="num">{formatDate(r.sellDate)}</td><td>{r.h.name}</td><td className="num">{formatDate(r.buyDate)}</td><td>{TAXED[r.taxClass]}{r.taxClass !== 'crypto' && r.taxClass !== 'slab' && r.taxClass !== 'exempt' && `, ${r.term} term`}</td><td className="r"><Money v={r.cost} /></td><td className="r"><Money v={r.proceeds} /></td><td className="r"><Money v={r.gain} tone /></td></tr>)}</tbody></table></div> : <p className="muted">No sales recorded in {fyLabel(fy)}.</p>}</Section>
     {fy === cur && <Section title="Tax-free room left" note="long-term equity gains"><div className="panel"><p className="sub"><Money v={s.exemptionLeft} /> <span>of {formatMoney(RATES.tax.equity_exemption * profiles.length)}{profiles.length > 1 && ` across ${profiles.length} people`} until {formatDate(`${cur + 1}-03-31`)}</span></p><p className="muted">{lt > 0 ? <>You hold <Money v={lt} /> of long-term equity gains you have not booked. {profiles.length > 1 && 'Limits cannot be shared: choose one person at the top to see theirs.'}</> : 'You have no unbooked long-term equity gains right now.'}</p></div></Section>}
+    {fy === cur && <HarvestSection />}
     {fy === cur && soon.length > 0 && <Section title="Turning long term soon" note="waiting could lower the tax"><table><thead><tr><th>Long term from</th><th>{t('Name')}</th><th className="r">Gain so far</th></tr></thead><tbody>{soon.map((x, i) => <tr key={i} className="click" onClick={() => go('holdings', x.h.id)}><td className="num">{formatDate(x.from!)}</td><td>{x.h.name}</td><td className="r"><Money v={x.gain} tone /></td></tr>)}</tbody></table></Section>}
     {me && <TaxDetails onClose={() => setMe(false)} />}
     <Property />

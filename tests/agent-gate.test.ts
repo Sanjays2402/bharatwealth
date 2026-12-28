@@ -34,7 +34,9 @@ describe('access', () => {
   });
 });
 describe('every read works', () => {
-  it.each(OPS.filter((o) => o.read && !o.path.includes('{') && !['search', 'search_funds'].includes(o.name)).map((o) => o.name))('%s', async (n) => { await make(); await w.gate.call('create_holding', STOCK, w.as('full')); expect(data(await w.gate.call(n, {}, w.as('read')))).toBeTruthy(); });
+  it.each(OPS.filter((o) => o.read && !o.path.includes('{') && !['search', 'search_funds', 'simulate_sale', 'get_target_mix'].includes(o.name)).map((o) => o.name))('%s', async (n) => { await make(); await w.gate.call('create_holding', STOCK, w.as('full')); expect(data(await w.gate.call(n, {}, w.as('read')))).toBeTruthy(); });
+  it('simulates a sale without recording it', async () => { await make(); const id = data(await w.gate.call('create_holding', STOCK, w.as('full'))).id, r = data(await w.gate.call('simulate_sale', { holding_id: id, units: 5, price: 150 }, w.as('read'))); expect(r).toMatchObject({ proceeds: 750, gain: 250, long_term: 250, tax_added: 0, price_status: 'given' }); expect(await w.repo.transactions()).toHaveLength(1); expect(await code(w.gate.call('simulate_sale', { holding_id: id, units: 11, price: 1 }, w.as('read')))).toBe('conflict'); });
+  it('target mix needs targets, then splits new money', async () => { await make(); await w.gate.call('create_holding', STOCK, w.as('full')); expect(await code(w.gate.call('get_target_mix', {}, w.as('read')))).toBe('conflict'); await w.repo.setSetting('targets.all', { equity: 50, metals: 50 }); expect(data(await w.gate.call('get_target_mix', { new_money: 1000 }, w.as('read'))).items.map((x: any) => x.put_new_money)).toEqual([0, 1000]); });
   it('search', async () => { await make(); await w.gate.call('create_holding', FD, w.as('full')); expect(data(await w.gate.call('search', { q: 'state bank' }, w.as('read'))).items[0].entity).toBe('holding'); expect(data(await w.gate.call('search', { q: '%' }, w.as('read'))).items).toEqual([]); expect(data(await w.gate.call('search_funds', { q: 'parag' }, w.as('read'))).items).toEqual([]); });
 });
 describe('every record type can be added, read, changed and deleted', () => {

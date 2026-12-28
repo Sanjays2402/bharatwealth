@@ -9,6 +9,7 @@ import type { Goal } from '../../domain/types';
 import { newId } from '../../db/repo';
 import { Confirm, Dialog, Empty, Money, PageTitle, Section, useT, useView } from '../common';
 import { useApp } from '../store';
+import { TargetMix } from './Planning';
 
 export function Goals() {
   const { goals, profileId } = useApp(), { ctx, items } = useView(), t = useT(), [edit, setEdit] = useState<Goal | 'new' | null>(null), mine = goals.filter((g) => profileId === 'all' || !g.profile_id || g.profile_id === profileId);
@@ -18,6 +19,7 @@ export function Goals() {
       return <section className="section" key={g.id} aria-label={g.name}><div className="head"><h2 className="sub">{g.name} <span>{years > 0 ? `by ${formatDate(g.target_date)}` : 'date has passed'}</span></h2><button className="btn sm" onClick={() => setEdit(g)}>{t('Edit')}</button></div>
         <div className="meter" role="progressbar" aria-label={`${g.name}: on track for ${Math.round(p.progress * 100)}% of the target`} aria-valuenow={Math.round(p.progress * 100)}><i style={{ width: `${p.progress * 100}%` }} /></div>
         <dl className="figures" style={{ borderTop: 0 }}><div><dt>Needed then</dt><dd><Money v={p.need} /></dd><small><Money v={g.target_amount} /> today, plus {(g.inflation * 100).toFixed(1)}% inflation</small></div><div><dt>Saved so far</dt><dd><Money v={have} /></dd><small>{linked.length ? linked.map((i) => i.h.name).join(', ') : 'No investments linked'}</small></div><div><dt>That could grow to</dt><dd><Money v={p.grown} /></dd><small>at {(g.expected_return * 100).toFixed(1)}% a year, not guaranteed</small></div><div><dt>{p.gap > 0 ? 'Monthly SIP to close the gap' : 'Gap'}</dt><dd>{p.gap > 0 ? <Money v={p.monthly} /> : 'None'}</dd></div></dl></section>; })}
+    <TargetMix />
     {edit && <GoalDialog g={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />}</>;
 }
 function GoalDialog({ g, onClose }: { g: Goal | null; onClose(): void }) {

@@ -14,6 +14,7 @@ import { Overview } from './screens/Overview';
 import { Settings } from './screens/Settings';
 import { Agents } from './screens/Agents';
 import { Calculators, Goals } from './screens/Plan';
+import { QuickFind } from './screens/Planning';
 import { Reports } from './screens/Reports';
 import { Rates, Tax } from './screens/TaxRates';
 import { useApp, type Route } from './store';
@@ -22,7 +23,8 @@ const NAV: [Route, string][] = [['overview', 'Overview'], ['holdings', 'Holdings
 const SCREEN: Record<Route, () => React.JSX.Element> = { overview: Overview, holdings: Holdings, dates: Dates, goals: Goals, calculators: Calculators, reports: Reports, agents: Agents, markets: Markets, tax: Tax, rates: Rates, import: Import, settings: Settings };
 
 export function App() {
-  const { phase, error, init, settings, profiles, route, dialog, set, holdings, toast } = useApp(), t = useT(), [ask, setAsk] = useState(false);
+  const { phase, error, init, settings, profiles, route, dialog, set, holdings, toast } = useApp(), t = useT(), [ask, setAsk] = useState(false), [find, setFind] = useState(false);
+  useEffect(() => { const key = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k' && useApp.getState().profiles.length && !document.querySelector('dialog[open]')) { e.preventDefault(); setFind(true); } }; addEventListener('keydown', key); return () => removeEventListener('keydown', key); }, []);
   useEffect(() => { void init(); }, [init]);
   useEffect(() => {
     const dark = matchMedia('(prefers-color-scheme: dark)'), apply = () => { document.documentElement.dataset.theme = settings.theme === 'system' ? (dark.matches ? 'dark' : 'light') : settings.theme; };
@@ -33,8 +35,8 @@ export function App() {
   if (phase === 'loading') return <div className="page muted">Opening…</div>;
   if (!profiles.length) return <Welcome />;
   const Screen = SCREEN[route], editing = dialog?.kind === 'edit' ? holdings.find((h) => h.id === dialog.id) : null, close = () => set({ dialog: null });
-  return <div className="app"><Side /><div className="main"><Top /><main className="page">{profiles.some((p) => p.is_sample) && route !== 'settings' && <div className="notice plain small"><span>{t('This includes an invented sample family. Prices are real; people, amounts and history are not.')}</span><button className="btn sm" onClick={() => setAsk(true)}>{t('Remove sample data')}</button></div>}<Screen /></main></div>
-    {dialog?.kind === 'add' && <AddDialog onClose={close} />}{editing && <HoldingForm kind={editing.kind} holding={editing} onClose={close} />}{ask && <Confirm title="Remove the sample family?" body="This deletes the sample people and everything listed under them, including anything you added to them yourself." action="Remove" onNo={() => setAsk(false)} onYes={() => { setAsk(false); void removeSample(); }} />}{toast && <div className="toast" role="status">{toast}</div>}</div>;
+  return <div className="app"><Side /><div className="main"><Top onFind={() => setFind(true)} /><main className="page">{profiles.some((p) => p.is_sample) && route !== 'settings' && <div className="notice plain small"><span>{t('This includes an invented sample family. Prices are real; people, amounts and history are not.')}</span><button className="btn sm" onClick={() => setAsk(true)}>{t('Remove sample data')}</button></div>}<Screen /></main></div>
+    {dialog?.kind === 'add' && <AddDialog onClose={close} />}{editing && <HoldingForm kind={editing.kind} holding={editing} onClose={close} />}{find && <QuickFind screens={NAV} onClose={() => setFind(false)} />}{ask && <Confirm title="Remove the sample family?" body="This deletes the sample people and everything listed under them, including anything you added to them yourself." action="Remove" onNo={() => setAsk(false)} onYes={() => { setAsk(false); void removeSample(); }} />}{toast && <div className="toast" role="status">{toast}</div>}</div>;
 }
 async function removeSample() { const { repo, profiles, reload } = useApp.getState(); for (const p of profiles.filter((x) => x.is_sample)) await repo.remove('profiles', p.id); await reload(); }
 function Side() {
@@ -42,7 +44,7 @@ function Side() {
   return <aside className="side"><div className="brand">Bharat<span>Wealth</span></div><nav className="nav" aria-label="Main">{NAV.map(([r, l]) => <button key={r} aria-current={route === r ? 'page' : undefined} onClick={() => go(r)}>{t(l)}{r === 'agents' && pending > 0 && <span className="count">{pending}<span className="sr"> waiting for approval</span></span>}</button>)}</nav>
     <div className="side-foot small"><div><i className={`dot ${m.open ? 'on' : ''}`} />{t(m.open ? 'Market open' : 'Market closed')}</div><div className="muted">{m.reason === 'holiday' ? m.holiday : m.reason === 'weekend' ? 'Weekend' : m.reason === 'pre' ? 'Opens at 9:15 am' : m.reason === 'after' ? 'Closed at 3:30 pm' : 'Until 3:30 pm'}</div><div className="muted num">{formatIST(now).replace(/^.*?, /, '')}</div>{!m.calendarKnown && <div className="muted">Holiday list needs an update</div>}</div></aside>;
 }
-function Top() {
+function Top({ onFind }: { onFind(): void }) {
   const { profiles, profileId, set, settings, setSetting, refresh, live, liveTick } = useApp(), t = useT(), m = useMoney(), [online, setOnline] = useState(navigator.onLine);
   useEffect(() => { const f = () => setOnline(navigator.onLine); addEventListener('online', f); addEventListener('offline', f); return () => { removeEventListener('online', f); removeEventListener('offline', f); }; }, []);
   void liveTick;
@@ -51,7 +53,7 @@ function Top() {
   return <div className="top">{profiles.length > 1 && <select aria-label="Whose investments" value={profileId} onChange={(e) => set({ profileId: e.target.value, holdingId: null })}><option value="all">{t('Everyone')}</option>{profiles.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>}
     <select aria-label={t('Show values in')} value={settings.currency} onChange={(e) => void setSetting('currency', e.target.value)}>{CURRENCIES.filter((c) => main.includes(c.code)).map((c) => <option key={c.code} value={c.code}>{c.code}</option>)}</select>
     {m.missing ? <span className="small muted">No {settings.currency} rate yet, showing ₹</span> : m.fx && m.code !== 'INR' && <span className="small muted num" title={CURRENCY.get(m.code)?.name}>₹{m.fx.rate.toFixed(2)} on {formatDate(new Date(m.fx.asOf + 198e5).toISOString())}{m.fx.manual && ', set by you'}</span>}
-    <button className="btn sm" lang={settings.lang === 'en' ? 'hi' : 'en'} onClick={() => void setSetting('lang', settings.lang === 'en' ? 'hi' : 'en')}>{settings.lang === 'en' ? 'हिन्दी' : 'English'}</button><span className="grow" />
+    <button className="btn sm" lang={settings.lang === 'en' ? 'hi' : 'en'} onClick={() => void setSetting('lang', settings.lang === 'en' ? 'hi' : 'en')}>{settings.lang === 'en' ? 'हिन्दी' : 'English'}</button><button className="btn sm" title="Ctrl+K" onClick={onFind}>{t('Find')}</button><span className="grow" />
     <span className="small muted">{!online ? `${t('Offline')}. ` : ''}{last ? `${t('Prices checked')} ${formatIST(last)}` : t('Never updated')}{failed > 0 && online && <>, <button className="link" onClick={() => set({ route: 'settings' })}>{failed} failed</button></>}</span>
     <button className="btn sm" disabled={busy} onClick={() => void refresh(true)}>{busy ? t('Refreshing…') : t('Refresh')}</button><button className="btn sm primary" onClick={() => set({ dialog: { kind: 'add' } })}>{t('Add investment')}</button></div>;
 }

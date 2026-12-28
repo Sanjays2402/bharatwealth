@@ -115,3 +115,5 @@ What this does not protect against: an agent that can already run commands or re
 18. "Delete the duplicate reminder about LIC."
 19. "Every morning, check for new events and tell me if anything is due."
 20. "Read my fund confirmation emails and add any instalments that are missing."
+21. "If I sold half my Reliance shares today, what tax would I pay?"
+22. "I have ₹2 lakh to invest. How would it split across my target mix?"
